@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>English Seekho — Apni Copy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF3F8;
+    --paper-line:#CFE0EE;
+    --margin-red:#D6455A;
+    --ink:#1E3A5F;
+    --ink-soft:#3E5875;
+    --highlighter:#FFD54A;
+    --good:#2F9E44;
+    --good-bg:#E6F6EA;
+    --bad:#D6455A;
+    --bad-bg:#FBE8EA;
+    --card:#FFFFFF;
+    --muted:#7086A0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:
+      linear-gradient(to right, transparent 0, transparent 42px, var(--margin-red) 42px, var(--margin-red) 44px, transparent 44px),
+      repeating-linear-gradient(var(--paper) 0px, var(--paper) 31px, var(--paper-line) 32px);
+    background-color:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .urdu{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; line-height:2.1; }
+  .wrap{ max-width:560px; margin:0 auto; padding:0 18px 90px 54px; }
+
+  /* spiral binding */
+  .spiral{ display:flex; gap:14px; padding:10px 0 6px 54px; overflow:hidden; }
+  .spiral span{ width:11px; height:11px; border-radius:50%; background:#B8C9DA; box-shadow: inset 0 0 0 3px var(--paper); flex:none; }
+
+  header{ padding:6px 0 18px 0; }
+  header h1{
+    font-family:'Caveat',cursive; font-weight:700; font-size:2.6rem;
+    color:var(--ink); margin:0 0 2px 0; letter-spacing:0.5px;
+  }
+  header .tagline{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; color:var(--ink-soft); font-size:1.15rem; margin:0; }
+  .stats-row{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .stat-chip{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:10px;
+    padding:8px 12px; font-size:0.85rem; color:var(--ink-soft); display:flex; align-items:center; gap:6px;
+    box-shadow:0 1px 0 rgba(30,58,95,0.05);
+  }
+  .stat-chip b{ color:var(--margin-red); font-family:'Caveat',cursive; font-size:1.3rem; }
+
+  nav.tabs{
+    position:sticky; top:0; z-index:20; background:var(--paper);
+    display:flex; gap:6px; padding:12px 0 10px 0; margin-bottom:10px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{ display:none; }
+  nav.tabs button{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:0.88rem;
+    border:none; background:transparent; color:var(--muted);
+    padding:9px 14px; border-radius:20px; cursor:pointer; white-space:nowrap;
+    transition:all .15s ease;
+  }
+  nav.tabs button.active{ background:var(--ink); color:#fff; }
+
+  section{ display:none; animation:fade .25s ease; }
+  section.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .cat-row{ display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:6px; scrollbar-width:none;}
+  .cat-row::-webkit-scrollbar{display:none;}
+  .cat-chip{
+    flex:none; padding:7px 13px; border-radius:20px; font-size:0.82rem; font-weight:600;
+    background:var(--card); border:1.5px solid var(--paper-line); color:var(--ink-soft); cursor:pointer;
+  }
+  .cat-chip.active{ background:var(--highlighter); border-color:var(--highlighter); color:var(--ink); }
+
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:420px){ .grid{ grid-template-columns:1fr; } }
+
+  .flashcard{
+    background:var(--card); border-radius:14px; padding:16px 14px;
+    box-shadow:0 2px 6px rgba(30,58,95,0.08); border:1px solid var(--paper-line);
+    min-height:118px; position:relative; cursor:pointer;
+  }
+  .flashcard .en{ font-size:1.15rem; font-weight:700; color:var(--ink); margin:0 0 4px 0; }
+  .flashcard .say{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%; background:var(--paper);
+    border:none; color:var(--ink-soft); cursor:pointer; font-size:0.9rem; margin-left:6px;
+  }
+  .flashcard .back{ display:none; margin-top:8px; }
+  .flashcard.flipped .back{ display:block; }
+  .flashcard .ur{ font-size:1.15rem; color:var(--margin-red); font-weight:700; }
+  .flashcard .roman{ font-size:0.82rem; color:var(--muted); margin-top:2px; }
+  .flashcard .ex{ font-size:0.78rem; color:var(--ink-soft); margin-top:8px; border-top:1px dashed var(--paper-line); padding-top:6px; }
+  .flashcard .hint{ font-size:0.72rem; color:var(--muted); margin-top:8px; }
+  .flashcard .learned-badge{
+    position:absolute; top:10px; right:10px; color:var(--good); font-size:1.1rem;
+  }
+  .mark-btn{
+    margin-top:10px; font-size:0.75rem; font-weight:600; border:1.5px solid var(--good);
+    color:var(--good); background:#fff; border-radius:8px; padding:5px 10px; cursor:pointer;
+  }
+  .mark-btn.done{ background:var(--good-bg); }
+
+  .phrase-card{
+    background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:10px;
+    border:1px solid var(--paper-line); box-shadow:0 2px 6px rgba(30,58,95,0.06);
+  }
+  .phrase-card .en{ font-weight:700; font-size:1.05rem; }
+  .phrase-card .ur{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; color:var(--margin-red); font-size:1.15rem; margin-top:4px; }
+  .phrase-card .roman{ font-size:0.8rem; color:var(--muted); margin-top:3px; }
+
+  .quiz-box{
+    background:var(--card); border-radius:16px; padding:20px 18px; border:1px solid var(--paper-line);
+    box-shadow:0 3px 10px rgba(30,58,95,0.08); text-align:center;
+  }
+  .quiz-box .q-ur{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; font-size:1.5rem; color:var(--ink); margin:8px 0 20px; }
+  .quiz-box .q-label{ font-size:0.78rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;}
+  .opt-btn{
+    display:block; width:100%; text-align:left; font-family:'Inter',sans-serif;
+    font-size:1rem; font-weight:600; padding:13px 16px; margin-bottom:10px;
+    border-radius:10px; border:1.5px solid var(--paper-line); background:#fff; color:var(--ink);
+    cursor:pointer; transition:all .12s ease;
+  }
+  .opt-btn:hover{ border-color:var(--ink); }
+  .opt-btn.correct{ background:var(--good-bg); border-color:var(--good); color:var(--good); }
+  .opt-btn.wrong{ background:var(--bad-bg); border-color:var(--bad); color:var(--bad); }
+
+  .stamp{
+    font-family:'Caveat',cursive; font-weight:700; font-size:1.8rem; color:var(--good);
+    border:3px solid var(--good); border-radius:10px; display:inline-block;
+    padding:2px 16px; transform:rotate(-6deg); margin-top:16px;
+  }
+  .stamp.bad{ color:var(--bad); border-color:var(--bad); }
+  .next-btn{
+    margin-top:18px; background:var(--ink); color:#fff; border:none; border-radius:10px;
+    padding:11px 22px; font-weight:700; font-size:0.95rem; cursor:pointer;
+  }
+
+  .progress-card{
+    background:var(--card); border-radius:14px; padding:20px; border:1px solid var(--paper-line);
+    margin-bottom:14px; box-shadow:0 2px 6px rgba(30,58,95,0.06);
+  }
+  .progress-card .big{ font-family:'Caveat',cursive; font-size:2.3rem; color:var(--margin-red); font-weight:700; }
+  .progress-card .label{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; color:var(--ink-soft); font-size:1rem; }
+  .bar-outer{ background:var(--paper); border-radius:8px; height:12px; overflow:hidden; margin-top:8px; }
+  .bar-inner{ background:linear-gradient(90deg, var(--highlighter), var(--margin-red)); height:100%; border-radius:8px; transition:width .4s ease; }
+  .remark{
+    font-family:'Noto Nastaliq Urdu',serif; direction:rtl; font-size:1.1rem; color:var(--ink);
+    background:var(--good-bg); border-radius:10px; padding:14px; margin-top:10px; border:1px dashed var(--good);
+  }
+
+  .section-title{ font-family:'Caveat',cursive; font-size:1.7rem; color:var(--ink); margin:4px 0 10px; }
+
+  .guide-intro{ font-size:1.02rem; color:var(--ink-soft); margin-bottom:16px; background:var(--card); padding:12px 14px; border-radius:10px; border:1px dashed var(--paper-line); }
+  .guide-group{ margin-bottom:14px; border-radius:14px; background:var(--card); border:1px solid var(--paper-line); overflow:hidden; box-shadow:0 2px 6px rgba(30,58,95,0.06); }
+  .guide-group-head{
+    display:flex; justify-content:space-between; align-items:center; cursor:pointer;
+    padding:14px 16px; background:linear-gradient(90deg, var(--ink) 0%, #2b527d 100%);
+  }
+  .guide-group-head .gtitle{ font-family:'Caveat',cursive; font-size:1.5rem; color:#fff; font-weight:700; }
+  .guide-group-head .gsub{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; color:#DCE8F5; font-size:0.85rem; }
+  .guide-group-head .arrow{ color:#fff; font-size:0.9rem; transition:transform .2s ease; }
+  .guide-group.open .arrow{ transform:rotate(180deg); }
+  .guide-group-body{ display:none; padding:6px 14px 14px; }
+  .guide-group.open .guide-group-body{ display:block; }
+
+  .guide-word{ padding:12px 0; border-bottom:1px solid var(--paper-line); }
+  .guide-word:last-child{ border-bottom:none; }
+  .guide-word .gw-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .guide-word .gw-en{ font-size:1.15rem; font-weight:700; color:var(--ink); }
+  .guide-word .gw-roman{ font-size:0.78rem; color:var(--muted); }
+  .guide-word .gw-ur{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; color:var(--margin-red); font-weight:700; font-size:1.05rem; margin-top:2px; }
+  .guide-word .gw-explain{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; color:var(--ink-soft); font-size:0.95rem; margin:6px 0 8px; background:var(--paper); padding:8px 10px; border-radius:8px; }
+  .guide-word .gw-ex{ font-size:0.85rem; color:var(--ink); margin:4px 0; padding-left:10px; border-left:2px solid var(--highlighter); }
+  .guide-word .gw-ex .exur{ font-family:'Noto Nastaliq Urdu',serif; direction:rtl; color:var(--muted); font-size:0.85rem; display:block; margin-top:1px; }
+  .say-sm{ border:none; background:var(--paper); color:var(--ink-soft); border-radius:50%; width:22px; height:22px; font-size:0.75rem; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="spiral" id="spiral"></div>
+<div class="wrap">
+
+  <header>
+    <h1>English Seekho 📖</h1>
+    <p class="tagline">آپ کی اپنی انگلش کاپی — روز تھوڑا تھوڑا سیکھیں</p>
+    <div class="stats-row">
+      <div class="stat-chip">🔥 <b id="streakVal">0</b> din streak</div>
+      <div class="stat-chip">✅ <b id="learnedVal">0</b>/<span id="totalWordsVal">0</span> alfaz yaad</div>
+      <div class="stat-chip">🎯 <b id="quizVal">0</b> quiz sahi</div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="words" class="active">📝 Alfaz</button>
+    <button data-tab="guide">📘 Guide</button>
+    <button data-tab="phrases">💬 Jumlay</button>
+    <button data-tab="quiz">🎯 Practice</button>
+    <button data-tab="progress">📊 Progress</button>
+  </nav>
+
+  <section id="words" class="active">
+    <div class="cat-row" id="catRow"></div>
+    <div class="grid" id="wordGrid"></div>
+  </section>
+
+  <section id="guide">
+    <p class="section-title">Madadgaar Alfaz — Poori Guide</p>
+    <p class="guide-intro urdu">یہ الفاظ (Helping Verbs) ہر جملے کی جان ہیں۔ نیچے ہر گروپ کی وضاحت اور ہر لفظ کے تین تین جملے دیئے گئے ہیں تاکہ آپ کو صحیح استعمال سمجھ آ جائے۔</p>
+    <div id="guideList"></div>
+  </section>
+
+  <section id="phrases">
+    <p class="section-title">Restaurant &amp; Vlogging ke liye Jumlay</p>
+    <div id="phraseList"></div>
+  </section>
+
+  <section id="quiz">
+    <p class="section-title">Chalo Practice Karein</p>
+    <div class="quiz-box" id="quizBox"></div>
+  </section>
+
+  <section id="progress">
+    <p class="section-title">Aapki Mehnat</p>
+    <div class="progress-card">
+      <div class="label">Alfaz Yaad Kiye</div>
+      <div class="big" id="progLearned">0 / 0</div>
+      <div class="bar-outer"><div class="bar-inner" id="progBar" style="width:0%"></div></div>
+    </div>
+    <div class="progress-card">
+      <div class="label">Quiz Score</div>
+      <div class="big" id="progQuiz">0 / 0</div>
+    </div>
+    <div class="progress-card">
+      <div class="label">Streak</div>
+      <div class="big" id="progStreak">0 din</div>
+    </div>
+    <div class="remark" id="remarkBox"></div>
+  </section>
+
+</div>
+
+<script>
+// ---------- Data ----------
+const WORDS = [
+  // Greetings
+  {id:'g1',en:'Hello',ur:'ہیلو / السلام علیکم',roman:'Hello',ex_en:'Hello, how are you?',ex_ur:'ہیلو، آپ کیسے ہیں؟',cat:'Salaam'},
+  {id:'g2',en:'Good morning',ur:'صبح بخیر',roman:'Gud morning',ex_en:'Good morning, everyone!',ex_ur:'سب کو صبح بخیر!',cat:'Salaam'},
+  {id:'g3',en:'Thank you',ur:'شکریہ',roman:'Thank yu',ex_en:'Thank you very much.',ex_ur:'بہت شکریہ۔',cat:'Salaam'},
+  {id:'g4',en:'Please',ur:'براہ کرم',roman:'Pleez',ex_en:'Please sit here.',ex_ur:'براہ کرم یہاں بیٹھیں۔',cat:'Salaam'},
+  {id:'g5',en:'Sorry',ur:'معذرت',roman:'Sori',ex_en:'Sorry, I am late.',ex_ur:'معذرت، مجھے دیر ہو گئی۔',cat:'Salaam'},
+  {id:'g6',en:'Yes',ur:'جی ہاں',roman:'Yes',ex_en:'Yes, I understand.',ex_ur:'جی ہاں، مجھے سمجھ آ گئی۔',cat:'Salaam'},
+  {id:'g7',en:'No',ur:'نہیں',roman:'No',ex_en:'No, thank you.',ex_ur:'نہیں، شکریہ۔',cat:'Salaam'},
+  {id:'g8',en:'How are you?',ur:'آپ کیسے ہیں؟',roman:'Hau ar yu',ex_en:'Hi! How are you today?',ex_ur:'ہائے! آج آپ کیسے ہیں؟',cat:'Salaam'},
+  {id:'g9',en:'I am fine',ur:'میں ٹھیک ہوں',roman:'Ai em fain',ex_en:'I am fine, thank you.',ex_ur:'میں ٹھیک ہوں، شکریہ۔',cat:'Salaam'},
+  {id:'g10',en:'Goodbye',ur:'اللہ حافظ',roman:'Gud-bai',ex_en:'Goodbye, see you soon.',ex_ur:'اللہ حافظ، جلد ملتے ہیں۔',cat:'Salaam'},
+
+  // Food & Restaurant
+  {id:'f1',en:'Delicious',ur:'لذیذ',roman:'Dilishas',ex_en:'This food is delicious!',ex_ur:'یہ کھانا لذیذ ہے!',cat:'Khana'},
+  {id:'f2',en:'Tasty',ur:'ذائقہ دار',roman:'Testy',ex_en:'The burger is very tasty.',ex_ur:'برگر بہت ذائقہ دار ہے۔',cat:'Khana'},
+  {id:'f3',en:'Spicy',ur:'مصالحہ دار / تیز',roman:'Spaisi',ex_en:'This curry is too spicy.',ex_ur:'یہ سالن بہت تیز ہے۔',cat:'Khana'},
+  {id:'f4',en:'Sweet',ur:'میٹھا',roman:'Sweet',ex_en:'I like sweet drinks.',ex_ur:'مجھے میٹھے مشروبات پسند ہیں۔',cat:'Khana'},
+  {id:'f5',en:'Bill, please',ur:'بل دیں براہ کرم',roman:'Bil, pleez',ex_en:'Waiter, bill please.',ex_ur:'ویٹر، بل دیں براہ کرم۔',cat:'Khana'},
+  {id:'f6',en:'Order',ur:'آرڈر',roman:'Order',ex_en:'I want to order two burgers.',ex_ur:'میں دو برگر آرڈر کرنا چاہتا ہوں۔',cat:'Khana'},
+  {id:'f7',en:'Menu',ur:'مینیو',roman:'Menyu',ex_en:'Can I see the menu?',ex_ur:'کیا میں مینیو دیکھ سکتا ہوں؟',cat:'Khana'},
+  {id:'f8',en:'Fresh',ur:'تازہ',roman:'Fresh',ex_en:'The ingredients are fresh.',ex_ur:'اجزاء تازہ ہیں۔',cat:'Khana'},
+  {id:'f9',en:'Recipe',ur:'ترکیب',roman:'Resipi',ex_en:'This is my favorite recipe.',ex_ur:'یہ میری پسندیدہ ترکیب ہے۔',cat:'Khana'},
+  {id:'f10',en:'Restaurant',ur:'ریستوران',roman:'Restront',ex_en:'We are at a new restaurant.',ex_ur:'ہم ایک نئے ریستوران میں ہیں۔',cat:'Khana'},
+  {id:'f11',en:'Drink',ur:'مشروب',roman:'Drink',ex_en:'One cold drink, please.',ex_ur:'ایک ٹھنڈا مشروب دیں۔',cat:'Khana'},
+  {id:'f12',en:'Discount',ur:'رعایت',roman:'Diskaunt',ex_en:'Is there any discount today?',ex_ur:'کیا آج کوئی رعایت ہے؟',cat:'Khana'},
+
+  // Numbers
+  {id:'n1',en:'One',ur:'ایک',roman:'Wan',ex_en:'I have one burger.',ex_ur:'میرے پاس ایک برگر ہے۔',cat:'Ginti'},
+  {id:'n2',en:'Two',ur:'دو',roman:'Tu',ex_en:'Give me two plates.',ex_ur:'مجھے دو پلیٹیں دیں۔',cat:'Ginti'},
+  {id:'n3',en:'Three',ur:'تین',roman:'Thri',ex_en:'Three friends came today.',ex_ur:'آج تین دوست آئے۔',cat:'Ginti'},
+  {id:'n4',en:'Four',ur:'چار',roman:'For',ex_en:'Four chairs are here.',ex_ur:'یہاں چار کرسیاں ہیں۔',cat:'Ginti'},
+  {id:'n5',en:'Five',ur:'پانچ',roman:'Faiv',ex_en:'It costs five hundred.',ex_ur:'اس کی قیمت پانچ سو ہے۔',cat:'Ginti'},
+  {id:'n6',en:'Ten',ur:'دس',roman:'Ten',ex_en:'Ten minutes left.',ex_ur:'دس منٹ باقی ہیں۔',cat:'Ginti'},
+
+  // Daily basics
+  {id:'d1',en:'What is this?',ur:'یہ کیا ہے؟',roman:'Vaat is dis',ex_en:'What is this dish called?',ex_ur:'اس ڈش کا نام کیا ہے؟',cat:'Roz Marra'},
+  {id:'d2',en:'I want',ur:'مجھے چاہیے',roman:'Ai vaant',ex_en:'I want a cold drink.',ex_ur:'مجھے ایک ٹھنڈا مشروب چاہیے۔',cat:'Roz Marra'},
+  {id:'d3',en:'I like',ur:'مجھے پسند ہے',roman:'Ai laik',ex_en:'I like this place.',ex_ur:'مجھے یہ جگہ پسند ہے۔',cat:'Roz Marra'},
+  {id:'d4',en:"I don't understand",ur:'مجھے سمجھ نہیں آئی',roman:'Ai dont anderstaand',ex_en:"Sorry, I don't understand.",ex_ur:'معذرت، مجھے سمجھ نہیں آئی۔',cat:'Roz Marra'},
+  {id:'d5',en:'Can you help me?',ur:'کیا آپ میری مدد کریں گے؟',roman:'Ken yu help mi',ex_en:'Excuse me, can you help me?',ex_ur:'معذرت، کیا آپ میری مدد کریں گے؟',cat:'Roz Marra'},
+  {id:'d6',en:'My name is',ur:'میرا نام ہے',roman:'Mai neim iz',ex_en:'My name is Ahmed.',ex_ur:'میرا نام احمد ہے۔',cat:'Roz Marra'},
+  {id:'d7',en:'Today',ur:'آج',roman:'Tu-de',ex_en:'Today we are trying a new burger.',ex_ur:'آج ہم ایک نیا برگر آزما رہے ہیں۔',cat:'Roz Marra'},
+  {id:'d8',en:'Excuse me',ur:'معذرت چاہتا ہوں',roman:'Ekskyuz mi',ex_en:'Excuse me, where is the washroom?',ex_ur:'معذرت، واش روم کہاں ہے؟',cat:'Roz Marra'},
+
+  // Helping Words (Auxiliary Verbs)
+  {id:'h1',en:'Is',ur:'ہے',roman:'Iz',ex_en:'This burger is delicious.',ex_ur:'یہ برگر لذیذ ہے۔',cat:'Madadgaar Alfaz'},
+  {id:'h2',en:'Am',ur:'ہوں',roman:'Em',ex_en:'I am a food vlogger.',ex_ur:'میں فوڈ ولاگر ہوں۔',cat:'Madadgaar Alfaz'},
+  {id:'h3',en:'Are',ur:'ہیں',roman:'Ar',ex_en:'These fries are crispy.',ex_ur:'یہ فرائز کرسپی ہیں۔',cat:'Madadgaar Alfaz'},
+  {id:'h4',en:'Was',ur:'تھا / تھی',roman:'Vaz',ex_en:'The food was amazing.',ex_ur:'کھانا زبردست تھا۔',cat:'Madadgaar Alfaz'},
+  {id:'h5',en:'Were',ur:'تھے / تھیں',roman:'Ver',ex_en:'They were very friendly.',ex_ur:'وہ بہت دوستانہ تھے۔',cat:'Madadgaar Alfaz'},
+  {id:'h6',en:'Have',ur:'ہے (میرے پاس)',roman:'Hev',ex_en:'I have two burgers.',ex_ur:'میرے پاس دو برگر ہیں۔',cat:'Madadgaar Alfaz'},
+  {id:'h7',en:'Has',ur:'ہے (اُس کے پاس)',roman:'Hez',ex_en:'He has a new recipe.',ex_ur:'اُس کے پاس ایک نئی ترکیب ہے۔',cat:'Madadgaar Alfaz'},
+  {id:'h8',en:'Had',ur:'تھا (پاس)',roman:'Hed',ex_en:'I had lunch here yesterday.',ex_ur:'میں نے کل یہاں لنچ کیا تھا۔',cat:'Madadgaar Alfaz'},
+  {id:'h9',en:'Will',ur:'گا / گی (مستقبل)',roman:'Vil',ex_en:'I will try this burger.',ex_ur:'میں یہ برگر آزماؤں گا۔',cat:'Madadgaar Alfaz'},
+  {id:'h10',en:'Would',ur:'گا (نرمی سے)',roman:'Vud',ex_en:'I would like a cold drink.',ex_ur:'مجھے ایک ٹھنڈا مشروب چاہیے۔',cat:'Madadgaar Alfaz'},
+  {id:'h11',en:'Shall',ur:'گا (رسمی)',roman:'Shal',ex_en:'Shall we order now?',ex_ur:'کیا ہم اب آرڈر کریں؟',cat:'Madadgaar Alfaz'},
+  {id:'h12',en:'Should',ur:'چاہیے',roman:'Shud',ex_en:'You should try this place.',ex_ur:'آپ کو یہ جگہ آزمانی چاہیے۔',cat:'Madadgaar Alfaz'},
+  {id:'h13',en:'Can',ur:'سکتا ہوں / سکتے ہیں',roman:'Ken',ex_en:'Can I see the menu?',ex_ur:'کیا میں مینیو دیکھ سکتا ہوں؟',cat:'Madadgaar Alfaz'},
+  {id:'h14',en:'Could',ur:'سکتا تھا / سکتے تھے',roman:'Kud',ex_en:'Could you help me, please?',ex_ur:'کیا آپ میری مدد کر سکتے ہیں؟',cat:'Madadgaar Alfaz'},
+  {id:'h15',en:'Do',ur:'کرنا (مددگار فعل)',roman:'Du',ex_en:'Do you like spicy food?',ex_ur:'کیا آپ کو تیز کھانا پسند ہے؟',cat:'Madadgaar Alfaz'},
+  {id:'h16',en:'Does',ur:'کرتا ہے / کرتی ہے',roman:'Daz',ex_en:'Does this restaurant deliver?',ex_ur:'کیا یہ ریستوران ڈیلیور کرتا ہے؟',cat:'Madadgaar Alfaz'},
+  {id:'h17',en:'Did',ur:'کیا (ماضی)',roman:'Did',ex_en:'Did you like the burger?',ex_ur:'کیا آپ کو برگر پسند آیا؟',cat:'Madadgaar Alfaz'},
+  {id:'h18',en:'May',ur:'شاید / اجازت',roman:'Mei',ex_en:'May I take a photo?',ex_ur:'کیا میں تصویر لے سکتا ہوں؟',cat:'Madadgaar Alfaz'},
+  {id:'h19',en:'Might',ur:'شاید (کم یقین)',roman:'Mait',ex_en:'It might be spicy.',ex_ur:'یہ شاید تیز ہو۔',cat:'Madadgaar Alfaz'},
+  {id:'h20',en:'Must',ur:'ضرور / لازمی',roman:'Mast',ex_en:'You must try this dish.',ex_ur:'آپ کو یہ ڈش ضرور آزمانی چاہیے۔',cat:'Madadgaar Alfaz'},
+];
+
+const GUIDE_DATA = [
+  {
+    title:'"To Be" Alfaz',
+    sub:'is, am, are, was, were — halat ya cheez batane ke liye',
+    words:[
+      {en:'Is', roman:'Iz', ur:'ہے', explain:'Jab subject singular ho (wo, yeh, ek shakhs/cheez) aur baat abhi (present) ki ho, tab "Is" use hota hai.',
+        ex:[
+          {en:'This burger is delicious.', ur:'یہ برگر لذیذ ہے۔'},
+          {en:'She is a good cook.', ur:'وہ ایک اچھی باورچن ہے۔'},
+          {en:'The shop is closed today.', ur:'دکان آج بند ہے۔'},
+        ]},
+      {en:'Am', roman:'Em', ur:'ہوں', explain:'Sirf "I" (main) ke saath use hota hai, present time ke liye.',
+        ex:[
+          {en:'I am a food vlogger.', ur:'میں فوڈ ولاگر ہوں۔'},
+          {en:'I am very hungry.', ur:'میں بہت بھوکا ہوں۔'},
+          {en:'I am ready to order.', ur:'میں آرڈر کرنے کے لیے تیار ہوں۔'},
+        ]},
+      {en:'Are', roman:'Ar', ur:'ہیں', explain:'"You" (aap/tum) aur plural (we, they, hum sab) ke saath use hota hai.',
+        ex:[
+          {en:'These fries are crispy.', ur:'یہ فرائز کرسپی ہیں۔'},
+          {en:'You are welcome here.', ur:'آپ کا یہاں خیر مقدم ہے۔'},
+          {en:'We are trying a new place today.', ur:'ہم آج ایک نئی جگہ آزما رہے ہیں۔'},
+        ]},
+      {en:'Was', roman:'Vaz', ur:'تھا / تھی', explain:'Guzray waqt (past) mein singular subject ke liye.',
+        ex:[
+          {en:'The food was amazing.', ur:'کھانا زبردست تھا۔'},
+          {en:'I was at the restaurant yesterday.', ur:'میں کل ریستوران میں تھا۔'},
+          {en:'The service was very slow.', ur:'سروس بہت سست تھی۔'},
+        ]},
+      {en:'Were', roman:'Ver', ur:'تھے / تھیں', explain:'Guzray waqt mein "you" aur plural subjects ke liye.',
+        ex:[
+          {en:'They were very friendly.', ur:'وہ بہت دوستانہ تھے۔'},
+          {en:'We were waiting for the bill.', ur:'ہم بل کا انتظار کر رہے تھے۔'},
+          {en:'The portions were huge.', ur:'پورشن بہت بڑے تھے۔'},
+        ]},
+    ]
+  },
+  {
+    title:'"Have" Alfaz',
+    sub:'have, has, had — kisi cheez ke pass hone ya ho chukne ke liye',
+    words:[
+      {en:'Have', roman:'Hev', ur:'ہے (میرے پاس)', explain:'I, you, we, they ke saath — kisi cheez ke pass hone ya kaam ho chukne ke liye.',
+        ex:[
+          {en:'I have two burgers.', ur:'میرے پاس دو برگر ہیں۔'},
+          {en:'We have a table for four.', ur:'ہمارے پاس چار لوگوں کی میز ہے۔'},
+          {en:'I have finished my meal.', ur:'میں نے اپنا کھانا ختم کر لیا ہے۔'},
+        ]},
+      {en:'Has', roman:'Hez', ur:'ہے (اُس کے پاس)', explain:'He, she, it aur singular naam ke saath use hota hai.',
+        ex:[
+          {en:'He has a new recipe.', ur:'اُس کے پاس ایک نئی ترکیب ہے۔'},
+          {en:'This restaurant has great reviews.', ur:'اس ریستوران کے بہت اچھے ریویو ہیں۔'},
+          {en:'She has already ordered.', ur:'اُس نے پہلے ہی آرڈر کر دیا ہے۔'},
+        ]},
+      {en:'Had', roman:'Hed', ur:'تھا (پاس)', explain:'Guzray waqt mein — kisi bhi subject ke saath use hota hai.',
+        ex:[
+          {en:'I had lunch here yesterday.', ur:'میں نے کل یہاں لنچ کیا تھا۔'},
+          {en:'They had run out of chicken.', ur:'اُن کے پاس چکن ختم ہو گیا تھا۔'},
+          {en:'We had a great time.', ur:'ہم نے بہت اچھا وقت گزارا۔'},
+        ]},
+    ]
+  },
+  {
+    title:'"Do" Alfaz',
+    sub:'do, does, did — sawal aur negative sentence banane ke liye',
+    words:[
+      {en:'Do', roman:'Du', ur:'کرنا (مددگار فعل)', explain:'I, you, we, they ke sath sawal poochne ya "not" lagane ke liye.',
+        ex:[
+          {en:'Do you like spicy food?', ur:'کیا آپ کو تیز کھانا پسند ہے؟'},
+          {en:'I do not like this sauce.', ur:'مجھے یہ ساس پسند نہیں۔'},
+          {en:'Do they deliver at night?', ur:'کیا وہ رات کو ڈیلیور کرتے ہیں؟'},
+        ]},
+      {en:'Does', roman:'Daz', ur:'کرتا ہے / کرتی ہے', explain:'He, she, it ke sath sawal ya "not" lagane ke liye.',
+        ex:[
+          {en:'Does this restaurant deliver?', ur:'کیا یہ ریستوران ڈیلیور کرتا ہے؟'},
+          {en:'She does not eat meat.', ur:'وہ گوشت نہیں کھاتی۔'},
+          {en:'Does he know the recipe?', ur:'کیا اُسے ترکیب معلوم ہے؟'},
+        ]},
+      {en:'Did', roman:'Did', ur:'کیا (ماضی)', explain:'Guzray waqt mein sawal poochne ya "not" lagane ke liye, subject koi bhi ho.',
+        ex:[
+          {en:'Did you like the burger?', ur:'کیا آپ کو برگر پسند آیا؟'},
+          {en:'I did not order this.', ur:'میں نے یہ آرڈر نہیں کیا تھا۔'},
+          {en:'Did they close early?', ur:'کیا وہ جلدی بند ہو گئے تھے؟'},
+        ]},
+    ]
+  },
+  {
+    title:'Modal Alfaz',
+    sub:'will, would, shall, should, can, could, may, might, must — izazat, mashwara, mustaqbil ke liye',
+    words:[
+      {en:'Will', roman:'Vil', ur:'گا / گی (مستقبل)', explain:'Aane wale waqt (future) ki baat karne ke liye.',
+        ex:[
+          {en:'I will try this burger.', ur:'میں یہ برگر آزماؤں گا۔'},
+          {en:'We will visit this place again.', ur:'ہم اس جگہ دوبارہ آئیں گے۔'},
+          {en:'This deal will end soon.', ur:'یہ ڈیل جلد ختم ہو جائے گی۔'},
+        ]},
+      {en:'Would', roman:'Vud', ur:'گا (نرمی سے / خواہش)', explain:'Nirmi (politeness) se kuch mangte waqt ya farz karte waqt.',
+        ex:[
+          {en:'I would like a cold drink.', ur:'مجھے ایک ٹھنڈا مشروب چاہیے۔'},
+          {en:'Would you like some sauce?', ur:'کیا آپ کچھ ساس لیں گے؟'},
+          {en:'I would recommend this dish.', ur:'میں اس ڈش کی سفارش کروں گا۔'},
+        ]},
+      {en:'Shall', roman:'Shal', ur:'گا (رسمی تجویز)', explain:'Zyada tar suggestion dene ke liye "we/I" ke saath.',
+        ex:[
+          {en:'Shall we order now?', ur:'کیا ہم اب آرڈر کریں؟'},
+          {en:'Shall I bring the menu?', ur:'کیا میں مینیو لے آؤں؟'},
+          {en:'Shall we begin the review?', ur:'کیا ہم ریویو شروع کریں؟'},
+        ]},
+      {en:'Should', roman:'Shud', ur:'چاہیے (مشورہ)', explain:'Mashwara (advice) dene ke liye.',
+        ex:[
+          {en:'You should try this place.', ur:'آپ کو یہ جگہ آزمانی چاہیے۔'},
+          {en:'We should book a table first.', ur:'ہمیں پہلے میز بک کرنی چاہیے۔'},
+          {en:'You should not skip the sauce.', ur:'آپ کو ساس نہیں چھوڑنی چاہیے۔'},
+        ]},
+      {en:'Can', roman:'Ken', ur:'سکتا ہوں / سکتے ہیں (قابلیت/اجازت)', explain:'Kisi cheez ki qabliyat ya izazat batane ke liye.',
+        ex:[
+          {en:'Can I see the menu?', ur:'کیا میں مینیو دیکھ سکتا ہوں؟'},
+          {en:'You can add extra cheese.', ur:'آپ اضافی چیز ڈلوا سکتے ہیں۔'},
+          {en:'I can finish this in five minutes.', ur:'میں یہ پانچ منٹ میں ختم کر سکتا ہوں۔'},
+        ]},
+      {en:'Could', roman:'Kud', ur:'سکتا تھا (نرمی سے درخواست)', explain:'Nirmi se darkhwast karne ya guzray waqt ki qabliyat ke liye.',
+        ex:[
+          {en:'Could you help me, please?', ur:'کیا آپ میری مدد کر سکتے ہیں؟'},
+          {en:'Could I get the bill?', ur:'کیا مجھے بل مل سکتا ہے؟'},
+          {en:'We could not find a table.', ur:'ہمیں میز نہیں مل سکی۔'},
+        ]},
+      {en:'May', roman:'Mei', ur:'شاید / اجازت', explain:'Izazat mangne ya kam yaqeen wali baat ke liye.',
+        ex:[
+          {en:'May I take a photo?', ur:'کیا میں تصویر لے سکتا ہوں؟'},
+          {en:'It may be too spicy for you.', ur:'یہ آپ کے لیے شاید بہت تیز ہو۔'},
+          {en:'We may visit again next week.', ur:'ہم شاید اگلے ہفتے پھر آئیں۔'},
+        ]},
+      {en:'Might', roman:'Mait', ur:'شاید (بہت کم یقین)', explain:'"May" se bhi kam yaqeen zahir karne ke liye.',
+        ex:[
+          {en:'It might be spicy.', ur:'یہ شاید تیز ہو۔'},
+          {en:'They might close early today.', ur:'وہ آج شاید جلدی بند ہو جائیں۔'},
+          {en:'I might order the same again.', ur:'میں شاید دوبارہ وہی آرڈر کروں۔'},
+        ]},
+      {en:'Must', roman:'Mast', ur:'ضرور / لازمی', explain:'Zaroori baat ya sakht mashwara dene ke liye.',
+        ex:[
+          {en:'You must try this dish.', ur:'آپ کو یہ ڈش ضرور آزمانی چاہیے۔'},
+          {en:'We must book in advance.', ur:'ہمیں پہلے سے بکنگ کرنی لازمی ہے۔'},
+          {en:'This place must be visited once.', ur:'اس جگہ کو ایک بار ضرور دیکھنا چاہیے۔'},
+        ]},
+    ]
+  },
+];
+
+const PHRASES = [
+  {en:'Welcome to my channel!',ur:'میرے چینل میں خوش آمدید!',roman:'Velkam tu mai chaanel'},
+  {en:'Today we are trying a new burger.',ur:'آج ہم ایک نیا برگر آزما رہے ہیں۔',roman:'Tuде vi ar traaying a nyu barger'},
+  {en:'This place is famous for burgers.',ur:'یہ جگہ برگر کے لیے مشہور ہے۔',roman:'Dis pleis iz feimas for bargerz'},
+  {en:'Let me show you the menu.',ur:'میں آپ کو مینیو دکھاتا ہوں۔',roman:'Let mi shoh yu de menyu'},
+  {en:'The food just arrived.',ur:'کھانا ابھی آیا ہے۔',roman:'De fud jast araivd'},
+  {en:'Look at this cheese!',ur:'اس چیز کو دیکھیں!',roman:'Luk et dis chiz'},
+  {en:'This is worth the price.',ur:'یہ قیمت کے مطابق اچھا ہے۔',roman:'Dis iz varth de prais'},
+  {en:'I give this a nine out of ten.',ur:'میں اسے دس میں سے نو دیتا ہوں۔',roman:'Ai giv dis a nain aut of ten'},
+  {en:'Don\'t forget to subscribe.',ur:'سبسکرائب کرنا مت بھولیں۔',roman:'Dont forget tu sabskraib'},
+  {en:'See you in the next video.',ur:'اگلی ویڈیو میں ملتے ہیں۔',roman:'Si yu in de nekst vidio'},
+];
+
+// ---------- State ----------
+let state = { learned:[], quizCorrect:0, quizTotal:0, streak:0, lastVisit:null };
+let activeCat = 'All';
+let currentQuiz = null;
+
+const STORAGE_KEY = 'progress';
+
+// ---------- Storage ----------
+async function loadProgress(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      state = Object.assign(state, JSON.parse(res.value));
+    }
+  }catch(e){ /* first time — no saved data yet */ }
+  updateStreak();
+  renderStats();
+}
+async function saveProgress(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  }catch(e){ console.error('Save failed', e); }
+}
+function updateStreak(){
+  const today = new Date().toDateString();
+  if(state.lastVisit !== today){
+    const y = new Date(); y.setDate(y.getDate()-1);
+    state.streak = (state.lastVisit === y.toDateString()) ? state.streak+1 : 1;
+    state.lastVisit = today;
+    saveProgress();
+  }
+}
+
+// ---------- Rendering ----------
+function renderStats(){
+  document.getElementById('streakVal').textContent = state.streak;
+  document.getElementById('learnedVal').textContent = state.learned.length;
+  document.getElementById('totalWordsVal').textContent = WORDS.length;
+  document.getElementById('quizVal').textContent = state.quizCorrect;
+
+  document.getElementById('progLearned').textContent = state.learned.length + ' / ' + WORDS.length;
+  document.getElementById('progBar').style.width = Math.round(state.learned.length/WORDS.length*100) + '%';
+  document.getElementById('progQuiz').textContent = state.quizCorrect + ' / ' + state.quizTotal;
+  document.getElementById('progStreak').textContent = state.streak + ' din';
+
+  const pct = state.learned.length/WORDS.length;
+  let remark = 'شروع کریں! روز 5 نئے الفاظ سیکھیں۔';
+  if(pct > 0 && pct < 0.3) remark = 'اچھی شروعات ہے! ایسے ہی جاری رکھیں۔';
+  else if(pct >= 0.3 && pct < 0.7) remark = 'شاباش! آپ اچھی پریکٹس کر رہے ہیں۔';
+  else if(pct >= 0.7 && pct < 1) remark = 'زبردست! تھوڑا سا اور باقی ہے۔';
+  else if(pct >= 1) remark = 'واہ! آپ نے سب الفاظ یاد کر لیے۔ اب روز پریکٹس کریں تاکہ یاد رہیں۔';
+  document.getElementById('remarkBox').textContent = remark;
+}
+
+function speak(text){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){ /* TTS not supported on this device */ }
+}
+
+function renderCategories(){
+  const cats = ['All', ...new Set(WORDS.map(w=>w.cat))];
+  const row = document.getElementById('catRow');
+  row.innerHTML = '';
+  cats.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'cat-chip' + (c===activeCat ? ' active' : '');
+    btn.textContent = c;
+    btn.onclick = ()=>{ activeCat = c; renderCategories(); renderWords(); };
+    row.appendChild(btn);
+  });
+}
+
+function renderWords(){
+  const grid = document.getElementById('wordGrid');
+  grid.innerHTML = '';
+  const list = activeCat==='All' ? WORDS : WORDS.filter(w=>w.cat===activeCat);
+  list.forEach(w=>{
+    const card = document.createElement('div');
+    card.className = 'flashcard';
+    const isLearned = state.learned.includes(w.id);
+    card.innerHTML = `
+      ${isLearned ? '<div class="learned-badge">✅</div>' : ''}
+      <div class="en">${w.en}<button class="say" aria-label="Pronunciation">🔊</button></div>
+      <div class="hint">Tap kar ke Urdu meaning dekhein</div>
+      <div class="back">
+        <div class="ur">${w.ur}</div>
+        <div class="roman">Talaffuz: ${w.roman}</div>
+        <div class="ex">${w.ex_en}<br><span class="urdu">${w.ex_ur}</span></div>
+        <button class="mark-btn ${isLearned?'done':''}">${isLearned ? '✔ Yaad ho gaya' : 'Yaad ho gaya? Mark karein'}</button>
+      </div>
+    `;
+    card.querySelector('.say').onclick = (e)=>{ e.stopPropagation(); speak(w.en); };
+    card.onclick = ()=> card.classList.toggle('flipped');
+    card.querySelector('.mark-btn').onclick = (e)=>{
+      e.stopPropagation();
+      if(!state.learned.includes(w.id)){
+        state.learned.push(w.id);
+        saveProgress();
+        renderStats();
+        renderWords();
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderGuide(){
+  const list = document.getElementById('guideList');
+  list.innerHTML = '';
+  GUIDE_DATA.forEach((group, gi)=>{
+    const gDiv = document.createElement('div');
+    gDiv.className = 'guide-group' + (gi===0 ? ' open' : '');
+    gDiv.innerHTML = `
+      <div class="guide-group-head">
+        <div>
+          <div class="gtitle">${group.title}</div>
+          <div class="gsub">${group.sub}</div>
+        </div>
+        <div class="arrow">▾</div>
+      </div>
+      <div class="guide-group-body"></div>
+    `;
+    const body = gDiv.querySelector('.guide-group-body');
+    group.words.forEach(w=>{
+      const wDiv = document.createElement('div');
+      wDiv.className = 'guide-word';
+      wDiv.innerHTML = `
+        <div class="gw-head">
+          <span class="gw-en">${w.en}</span>
+          <button class="say-sm">🔊</button>
+          <span class="gw-roman">(${w.roman})</span>
+        </div>
+        <div class="gw-ur">${w.ur}</div>
+        <div class="gw-explain">${w.explain}</div>
+      `;
+      w.ex.forEach(s=>{
+        const exDiv = document.createElement('div');
+        exDiv.className = 'gw-ex';
+        exDiv.innerHTML = `${s.en} <button class="say-sm">🔊</button><span class="exur">${s.ur}</span>`;
+        exDiv.querySelector('.say-sm').onclick = ()=> speak(s.en);
+        wDiv.appendChild(exDiv);
+      });
+      wDiv.querySelector('.gw-head .say-sm').onclick = ()=> speak(w.en);
+      body.appendChild(wDiv);
+    });
+    gDiv.querySelector('.guide-group-head').onclick = ()=> gDiv.classList.toggle('open');
+    list.appendChild(gDiv);
+  });
+}
+
+function renderPhrases(){
+  const list = document.getElementById('phraseList');
+  list.innerHTML = '';
+  PHRASES.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'phrase-card';
+    card.innerHTML = `
+      <div class="en">${p.en} <button class="say" aria-label="Pronunciation">🔊</button></div>
+      <div class="roman">Talaffuz: ${p.roman}</div>
+      <div class="ur">${p.ur}</div>
+    `;
+    card.querySelector('.say').onclick = ()=> speak(p.en);
+    list.appendChild(card);
+  });
+}
+
+function newQuizQuestion(){
+  const correct = WORDS[Math.floor(Math.random()*WORDS.length)];
+  let options = [correct];
+  while(options.length < 4){
+    const cand = WORDS[Math.floor(Math.random()*WORDS.length)];
+    if(!options.find(o=>o.id===cand.id)) options.push(cand);
+  }
+  options = options.sort(()=>Math.random()-0.5);
+  currentQuiz = { correct, options };
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const box = document.getElementById('quizBox');
+  const {correct, options} = currentQuiz;
+  box.innerHTML = `
+    <div class="q-label">Iska English lafz kya hai?</div>
+    <div class="q-ur">${correct.ur}</div>
+    <div id="optsWrap"></div>
+  `;
+  const wrap = document.getElementById('optsWrap');
+  options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt.en;
+    btn.onclick = ()=> answerQuiz(opt.id===correct.id, btn, wrap, correct);
+    wrap.appendChild(btn);
+  });
+}
+
+function answerQuiz(isCorrect, btn, wrap, correct){
+  [...wrap.children].forEach(b=>{
+    b.disabled = true;
+    if(b.textContent === correct.en) b.classList.add('correct');
+  });
+  if(!isCorrect) btn.classList.add('wrong');
+
+  state.quizTotal += 1;
+  if(isCorrect) state.quizCorrect += 1;
+  saveProgress();
+  renderStats();
+
+  const stamp = document.createElement('div');
+  stamp.className = 'stamp' + (isCorrect ? '' : ' bad');
+  stamp.textContent = isCorrect ? 'Shabash! ✓' : 'Dobara koshish!';
+  wrap.appendChild(stamp);
+
+  const next = document.createElement('button');
+  next.className = 'next-btn';
+  next.textContent = 'Agla Sawal →';
+  next.onclick = newQuizQuestion;
+  wrap.appendChild(next);
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='progress') renderStats();
+    if(btn.dataset.tab==='quiz' && !currentQuiz) newQuizQuestion();
+  };
+});
+
+// ---------- Spiral decoration ----------
+(function(){
+  const s = document.getElementById('spiral');
+  for(let i=0;i<14;i++){ const c=document.createElement('span'); s.appendChild(c); }
+})();
+
+// ---------- Init ----------
+(async function init(){
+  await loadProgress();
+  renderCategories();
+  renderWords();
+  renderGuide();
+  renderPhrases();
+})();
+</script>
+</body>
+</html>
